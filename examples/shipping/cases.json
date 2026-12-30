@@ -1,0 +1,32 @@
+[
+  {
+    "target": "total_price",
+    "issue": "We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?",
+    "gold": ["subtotal_price", "remote_fee"],
+    "reason": "subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount."
+  },
+  {
+    "target": "subtotal_price",
+    "issue": "Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?",
+    "gold": ["pickup_fee"],
+    "reason": "subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate."
+  },
+  {
+    "target": "remote_fee",
+    "issue": "Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?",
+    "gold": ["subtotal_price"],
+    "reason": "subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges."
+  },
+  {
+    "target": "tax_rate",
+    "issue": "Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?",
+    "gold": ["tax_amount"],
+    "reason": "tax_amount calls tax_rate directly and applies it to subtotal_price."
+  },
+  {
+    "target": "pickup_fee",
+    "issue": "Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?",
+    "gold": ["express_total", "express_fee"],
+    "reason": "Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total."
+  }
+]
