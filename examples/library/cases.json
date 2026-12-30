@@ -1,0 +1,32 @@
+[
+  {
+    "target": "daily_fee",
+    "issue": "Replace the flat non-member surcharge with a 10 percent uplift.",
+    "gold": ["late_fee_cents", "renewal_quote", "lend_copy"],
+    "reason": "late_fee_cents, renewal_quote, and lend_copy all call daily_fee."
+  },
+  {
+    "target": "accrued_fee",
+    "issue": "Waive the flat processing fee for members returning at most two days late.",
+    "gold": ["late_fee_cents", "daily_fee", "return_loan"],
+    "reason": "return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee."
+  },
+  {
+    "target": "renewal_quote",
+    "issue": "Reject renewal requests over the shelf limit instead of clamping them.",
+    "gold": ["can_renew", "lending_days", "shelf_cap"],
+    "reason": "renewal_quote uses can_renew and lending_days, which both rely on shelf_cap."
+  },
+  {
+    "target": "late_fee_cents",
+    "issue": "Cap overdue charges at the replacement fee so lateness never costs more than replacement.",
+    "gold": ["accrued_fee", "daily_fee", "lost_copy_fee"],
+    "reason": "accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling."
+  },
+  {
+    "target": "lost_copy_fee",
+    "issue": "Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.",
+    "gold": ["daily_fee", "late_fee_cents"],
+    "reason": "lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic."
+  }
+]
