@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CodeGraph-RAG · Offline report</title>
+<style>
+
+:root {
+  color-scheme: light;
+  --paper: #f5efe4;
+  --surface: #fffdf8;
+  --surface-soft: #faf5ec;
+  --ink: #132b3f;
+  --muted: #586b78;
+  --line: #e4dbcb;
+  --line-soft: #eee7dc;
+  --teal: #0b756c;
+  --teal-dark: #075e57;
+  --teal-bright: #2b9d93;
+  --teal-soft: #e2f3ef;
+  --teal-line: #bfe3dc;
+  --miss-bg: #f8ede5;
+  --miss-line: #ead3c3;
+  --miss-ink: #774a37;
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 440px at 12% -8%, #fffaf1 0%, rgba(255, 250, 241, 0) 70%),
+    radial-gradient(760px 420px at 102% 0%, rgba(11, 117, 108, 0.075) 0%, rgba(11, 117, 108, 0) 72%),
+    var(--paper);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.page-shell {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 42px 0 34px;
+}
+.masthead {
+  padding: 2px 4px;
+}
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--teal-dark);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.brand-line::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--teal);
+}
+h1 {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: clamp(2.4rem, 6vw, 3.7rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+.lede {
+  max-width: 720px;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(0.98rem, 1.5vw, 1.06rem);
+  line-height: 1.65;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.meta-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.72);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.meta-chip strong {
+  margin-right: 2px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 30px 4px 12px;
+}
+.eyebrow {
+  margin: 0 0 2px;
+  color: var(--teal-dark);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.32rem;
+  font-weight: 730;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+}
+.note {
+  max-width: 560px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgba(19, 43, 63, 0.055);
+}
+.summary-panel {
+  padding: 4px;
+  overflow: hidden;
+}
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 14px;
+}
+.summary-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.summary-table thead th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 750;
+  letter-spacing: 0.095em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.summary-table tbody th,
+.summary-table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-align: left;
+  vertical-align: middle;
+}
+.summary-table tbody tr:last-child th,
+.summary-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.summary-table tbody th {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.summary-table tbody tr:hover {
+  background: #fcf8f1;
+}
+.recall-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar-track {
+  flex: 1 1 160px;
+  min-width: 130px;
+  max-width: 275px;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ebe3d7;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--teal-bright) 100%);
+}
+.bar-value {
+  min-width: 3.5em;
+  color: var(--ink);
+  font-weight: 730;
+}
+.project-list {
+  display: grid;
+  gap: 16px;
+}
+.project {
+  overflow: hidden;
+}
+.project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(11, 117, 108, 0.065) 0%, rgba(11, 117, 108, 0) 62%);
+}
+.project-head h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.06rem;
+  font-weight: 730;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.count-pill {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border: 1px solid var(--teal-line);
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 0.69rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.case + .case {
+  border-top: 1px solid var(--line);
+}
+.case-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 22px;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.case-summary::-webkit-details-marker {
+  display: none;
+}
+.case-summary:hover {
+  background: #fbf7f0;
+}
+.case-summary:focus-visible {
+  outline: 3px solid rgba(11, 117, 108, 0.32);
+  outline-offset: -3px;
+}
+.case-summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+.case[open] > .case-summary {
+  border-bottom: 1px solid var(--line-soft);
+  background: #fbf8f2;
+}
+.case[open] > .case-summary::after {
+  transform: rotate(225deg);
+}
+.case-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.case-target {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.case-meta {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+.case-body {
+  padding: 16px 22px 22px;
+}
+.context-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.context-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.context-card h4,
+.rankings-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 750;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.context-card p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.muted {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gold-chip {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid var(--teal-line);
+  border-radius: 6px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-family: var(--mono);
+  font-size: 0.77rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rankings-title {
+  margin: 18px 0 9px;
+}
+.rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.ranking {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: #fffefb;
+}
+.ranking-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ranking-head h4 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.recall-pill {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f0e9df;
+  color: var(--ink);
+  font-size: 0.63rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rank-item {
+  display: grid;
+  grid-template-columns: 1.45rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.rank-item.hit {
+  border-color: var(--teal-line);
+  background: var(--teal-soft);
+}
+.rank-item.miss {
+  border-color: var(--miss-line);
+  background: var(--miss-bg);
+}
+.rank-pos {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.rank-name {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rank-tag {
+  min-width: 2.5rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.61rem;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: uppercase;
+}
+.rank-item.hit .rank-tag {
+  background: var(--teal);
+  color: #ffffff;
+}
+.rank-item.miss .rank-tag {
+  background: var(--miss-line);
+  color: var(--miss-ink);
+}
+.rank-empty {
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 2px;
+  color: var(--muted);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+.ranking-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.empty-panel {
+  padding: 24px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 22px;
+  margin: 26px 4px 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+.page-foot p {
+  margin: 0;
+}
+.page-foot code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.71rem;
+}
+@media (max-width: 860px) {
+  .context-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .page-shell {
+    width: min(100% - 24px, 1120px);
+    padding: 28px 0 24px;
+  }
+  .masthead {
+    padding-inline: 2px;
+  }
+  .section-head {
+    margin-top: 24px;
+  }
+  .project-head {
+    padding: 14px 16px;
+  }
+  .case-summary {
+    padding: 14px 16px;
+  }
+  .case-body {
+    padding: 14px 16px 18px;
+  }
+  .summary-table {
+    min-width: 0;
+  }
+  .summary-table thead {
+    display: none;
+  }
+  .summary-table,
+  .summary-table tbody,
+  .summary-table tr,
+  .summary-table th,
+  .summary-table td {
+    display: block;
+  }
+  .summary-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .summary-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .summary-table tbody tr:hover {
+    background: transparent;
+  }
+  .summary-table tbody th,
+  .summary-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .summary-table tbody th {
+    font-size: 0.94rem;
+  }
+  .summary-table td::before {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.65rem;
+    font-weight: 750;
+    letter-spacing: 0.085em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .summary-table td.recall-td {
+    grid-column: 1 / -1;
+  }
+  .summary-table td.recall-td::before {
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .rankings {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="page-shell">
+<header class="masthead">
+<p class="brand-line">Offline retrieval report</p>
+<h1>CodeGraph-RAG</h1>
+<p class="lede">A synthetic code-retrieval benchmark. This report compares support functions selected from the index only; no actual model was invoked.</p>
+<div class="meta-row" aria-label="Benchmark settings">
+<span class="meta-chip"><strong>k</strong> 3</span>
+<span class="meta-chip"><strong>Budget</strong> 1600 chars</span>
+<span class="meta-chip"><strong>Cases</strong> 15</span>
+<span class="meta-chip"><strong>Methods</strong> 4</span>
+</div>
+</header>
+<main>
+<div class="section-head">
+<div><p class="eyebrow">Overview</p><h2>Method summary</h2></div>
+<p class="note">Macro averages across all cases. Recall bars use a 0–1 scale.</p>
+</div>
+<section class="panel summary-panel" aria-label="Method summary"><div class="table-wrap"><table class="summary-table"><thead><tr><th scope="col">Method</th><th scope="col">Mean recall</th><th scope="col">P@k</th><th scope="col">MRR</th><th scope="col">Mean extra chars</th></tr></thead><tbody><tr><th scope="row">target</th><td class="recall-td" data-label="Mean recall"><div class="recall-cell"><div class="bar-track" role="img" aria-label="Mean recall 0.000"><span class="bar-fill" style="width: 0.0%"></span></div><span class="bar-value">0.000</span></div></td><td data-label="P@k">0.000</td><td data-label="MRR">0.000</td><td data-label="Mean extra chars">0.0</td></tr><tr><th scope="row">bm25</th><td class="recall-td" data-label="Mean recall"><div class="recall-cell"><div class="bar-track" role="img" aria-label="Mean recall 0.756"><span class="bar-fill" style="width: 75.6%"></span></div><span class="bar-value">0.756</span></div></td><td data-label="P@k">0.556</td><td data-label="MRR">0.867</td><td data-label="Mean extra chars">385.8</td></tr><tr><th scope="row">graph</th><td class="recall-td" data-label="Mean recall"><div class="recall-cell"><div class="bar-track" role="img" aria-label="Mean recall 0.667"><span class="bar-fill" style="width: 66.7%"></span></div><span class="bar-value">0.667</span></div></td><td data-label="P@k">0.511</td><td data-label="MRR">0.789</td><td data-label="Mean extra chars">370.3</td></tr><tr><th scope="row">hybrid</th><td class="recall-td" data-label="Mean recall"><div class="recall-cell"><div class="bar-track" role="img" aria-label="Mean recall 0.822"><span class="bar-fill" style="width: 82.2%"></span></div><span class="bar-value">0.822</span></div></td><td data-label="P@k">0.622</td><td data-label="MRR">0.856</td><td data-label="Mean extra chars">399.7</td></tr></tbody></table></div></section>
+<div class="section-head">
+<div><p class="eyebrow">Evidence</p><h2>Project cases</h2></div>
+<p class="note">Open a case to compare rankings. Teal marks a gold function; warm muted rows mark misses.</p>
+</div>
+<div class="project-list"><section class="panel project"><header class="project-head"><h3>library</h3><span class="count-pill">5 cases</span></header><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">daily_fee</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Replace the flat non-member surcharge with a 10 percent uplift.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">late_fee_cents</code><code class="gold-chip">renewal_quote</code><code class="gold-chip">lend_copy</code></div></div><div class="context-card"><h4>Reason</h4><p>late_fee_cents, renewal_quote, and lend_copy all call daily_fee.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.333</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">lost_copy_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">accrued_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.500</span><span>351.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">renewal_quote</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">lend_copy</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>505.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">renewal_quote</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">lend_copy</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>505.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">accrued_fee</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Waive the flat processing fee for members returning at most two days late.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">late_fee_cents</code><code class="gold-chip">daily_fee</code><code class="gold-chip">return_loan</code></div></div><div class="context-card"><h4>Reason</h4><p>return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">return_loan</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>356.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">return_loan</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>356.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">return_loan</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>356.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">renewal_quote</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Reject renewal requests over the shelf limit instead of clamping them.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">can_renew</code><code class="gold-chip">lending_days</code><code class="gold-chip">shelf_cap</code></div></div><div class="context-card"><h4>Reason</h4><p>renewal_quote uses can_renew and lending_days, which both rely on shelf_cap.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">lending_days</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">can_renew</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">lend_copy</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>425.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">can_renew</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">lending_days</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">daily_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>363.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">can_renew</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">lending_days</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">lend_copy</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>425.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">late_fee_cents</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Cap overdue charges at the replacement fee so lateness never costs more than replacement.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">accrued_fee</code><code class="gold-chip">daily_fee</code><code class="gold-chip">lost_copy_fee</code></div></div><div class="context-card"><h4>Reason</h4><p>accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">accrued_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">return_loan</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>375.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">accrued_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">renewal_quote</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>462.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">accrued_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">return_loan</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>375.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">lost_copy_fee</span><span class="case-meta">2 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">daily_fee</code><code class="gold-chip">late_fee_cents</code></div></div><div class="context-card"><h4>Reason</h4><p>lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">lend_copy</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>355.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No supports retrieved.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">daily_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">lend_copy</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">late_fee_cents</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>355.0 chars</span></footer></article></div></div></details></section><section class="panel project"><header class="project-head"><h3>shipping</h3><span class="count-pill">5 cases</span></header><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">total_price</span><span class="case-meta">2 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">subtotal_price</code><code class="gold-chip">remote_fee</code></div></div><div class="context-card"><h4>Reason</h4><p>subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.500</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">tax_amount</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">tax_rate</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.500</span><span>270.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.500</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">tax_amount</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>284.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">tax_amount</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">remote_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>271.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">subtotal_price</span><span class="case-meta">1 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">pickup_fee</code></div></div><div class="context-card"><h4>Reason</h4><p>subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.500</span><span>250.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.333</span><span>250.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.333</span><span>250.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">remote_fee</span><span class="case-meta">1 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">subtotal_price</code></div></div><div class="context-card"><h4>Reason</h4><p>subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">express_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>250.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>295.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">pickup_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>295.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">tax_rate</span><span class="case-meta">1 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">tax_amount</code></div></div><div class="context-card"><h4>Reason</h4><p>tax_amount calls tax_rate directly and applies it to subtotal_price.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">tax_amount</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>271.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">tax_amount</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">total_price</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>284.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">tax_amount</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>271.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">pickup_fee</span><span class="case-meta">2 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">express_total</code><code class="gold-chip">express_fee</code></div></div><div class="context-card"><h4>Reason</h4><p>Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">express_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">express_fee</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>281.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">billable_weight</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>274.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">subtotal_price</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">remote_fee</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">total_price</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>274.0 chars</span></footer></article></div></div></details></section><section class="panel project"><header class="project-head"><h3>tickets</h3><span class="count-pill">5 cases</span></header><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">box_office_total</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Apply the member discount before the group discount.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">group_rate</code><code class="gold-chip">member_rate</code><code class="gold-chip">advance_total</code></div></div><div class="context-card"><h4>Reason</h4><p>group_rate and member_rate define the multipliers being reordered, and advance_total calls box_office_total so its totals must follow the new order.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.333</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">group_quote</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">tier_subtotal</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>410.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">member_rate</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">group_rate</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">round_cents</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>347.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">member_rate</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">tier_subtotal</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>440.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">seat_rate</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Raise the premium base fare by $1 and keep matinee prices in sync.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">tier_subtotal</code><code class="gold-chip">box_office_total</code><code class="gold-chip">matinee_total</code></div></div><div class="context-card"><h4>Reason</h4><p>tier_subtotal calls seat_rate and feeds box_office_total, while the disconnected matinee_total duplicates premium pricing and needs the same increase.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">matinee_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">group_rate</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">tier_subtotal</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>438.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">tier_subtotal</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">member_rate</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>520.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">tier_subtotal</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">group_rate</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>499.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">round_cents</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Truncate customer totals to whole cents instead of rounding to nearest.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">box_office_total</code><code class="gold-chip">advance_total</code><code class="gold-chip">refund_credit</code></div></div><div class="context-card"><h4>Reason</h4><p>box_office_total, advance_total, and refund_credit all route customer amounts through round_cents, so their rounding behavior changes.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">refund_credit</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>668.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">refund_credit</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>668.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">refund_credit</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 1.000</span><span>RR 1.000</span><span>668.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">advance_total</span><span class="case-meta">3 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Drop the advance booking fee whenever the group discount applies.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">box_office_total</code><code class="gold-chip">group_rate</code><code class="gold-chip">group_quote</code></div></div><div class="context-card"><h4>Reason</h4><p>advance_total delegates pricing to box_office_total and needs group_rate&#x27;s cutoff to detect groups, while group_quote is the sibling group-pricing path to keep consistent.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">group_quote</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">matinee_total</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>567.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.333</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">round_cents</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">member_rate</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.500</span><span>484.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 0.667</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">round_cents</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">group_quote</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 1.000</span><span>454.0 chars</span></footer></article></div></div></details><details class="case"><summary class="case-summary"><span class="case-title"><span class="case-target">member_rate</span><span class="case-meta">2 gold · 4 rankings</span></span></summary><div class="case-body"><div class="context-grid"><div class="context-card"><h4>Issue</h4><p>Add a platinum membership level with a 20% discount.</p></div><div class="context-card"><h4>Gold</h4><div class="chip-row"><code class="gold-chip">box_office_total</code><code class="gold-chip">advance_total</code></div></div><div class="context-card"><h4>Reason</h4><p>box_office_total applies member_rate directly and advance_total reaches it through box_office_total, so both member totals need checking.</p></div></div><h4 class="rankings-title">Side-by-side rankings</h4><div class="rankings"><article class="ranking"><header class="ranking-head"><h4>target</h4><span class="recall-pill">Recall 0.000</span></header><p class="rank-empty">No support code — target only.</p><footer class="ranking-foot"><span>P@k 0.000</span><span>RR 0.000</span><span>0.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>bm25</h4><span class="recall-pill">Recall 0.500</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">group_rate</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">seat_rate</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 0.500</span><span>520.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>graph</h4><span class="recall-pill">Recall 0.500</span></header><ol class="rank-list"><li class="rank-item hit"><span class="rank-pos">1</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item miss"><span class="rank-pos">2</span><span class="rank-name">group_rate</span><span class="rank-tag">Miss</span></li><li class="rank-item miss"><span class="rank-pos">3</span><span class="rank-name">round_cents</span><span class="rank-tag">Miss</span></li></ol><footer class="ranking-foot"><span>P@k 0.333</span><span>RR 1.000</span><span>463.0 chars</span></footer></article><article class="ranking"><header class="ranking-head"><h4>hybrid</h4><span class="recall-pill">Recall 1.000</span></header><ol class="rank-list"><li class="rank-item miss"><span class="rank-pos">1</span><span class="rank-name">group_rate</span><span class="rank-tag">Miss</span></li><li class="rank-item hit"><span class="rank-pos">2</span><span class="rank-name">box_office_total</span><span class="rank-tag">Hit</span></li><li class="rank-item hit"><span class="rank-pos">3</span><span class="rank-name">advance_total</span><span class="rank-tag">Hit</span></li></ol><footer class="ranking-foot"><span>P@k 0.667</span><span>RR 0.500</span><span>557.0 chars</span></footer></article></div></div></details></section></div>
+</main>
+<footer class="page-foot">
+<p>Offline report generated from <code>results/benchmark.json</code>.</p>
+<p>Synthetic retrieval only · no actual model.</p>
+</footer>
+</div>
+</body>
+</html>

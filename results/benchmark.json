@@ -1,0 +1,1192 @@
+{
+  "k": 3,
+  "budget": 1600,
+  "rows": [
+    {
+      "project": "library",
+      "target": "daily_fee",
+      "issue": "Replace the flat non-member surcharge with a 10 percent uplift.",
+      "reason": "late_fee_cents, renewal_quote, and lend_copy all call daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "renewal_quote",
+        "lend_copy"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "daily_fee",
+      "issue": "Replace the flat non-member surcharge with a 10 percent uplift.",
+      "reason": "late_fee_cents, renewal_quote, and lend_copy all call daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "renewal_quote",
+        "lend_copy"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "lost_copy_fee",
+        "late_fee_cents",
+        "accrued_fee"
+      ],
+      "chars": 351,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "rr": 0.5
+    },
+    {
+      "project": "library",
+      "target": "daily_fee",
+      "issue": "Replace the flat non-member surcharge with a 10 percent uplift.",
+      "reason": "late_fee_cents, renewal_quote, and lend_copy all call daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "renewal_quote",
+        "lend_copy"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "renewal_quote",
+        "lend_copy",
+        "late_fee_cents"
+      ],
+      "chars": 505,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "daily_fee",
+      "issue": "Replace the flat non-member surcharge with a 10 percent uplift.",
+      "reason": "late_fee_cents, renewal_quote, and lend_copy all call daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "renewal_quote",
+        "lend_copy"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "late_fee_cents",
+        "renewal_quote",
+        "lend_copy"
+      ],
+      "chars": 505,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "accrued_fee",
+      "issue": "Waive the flat processing fee for members returning at most two days late.",
+      "reason": "return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "daily_fee",
+        "return_loan"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "accrued_fee",
+      "issue": "Waive the flat processing fee for members returning at most two days late.",
+      "reason": "return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "daily_fee",
+        "return_loan"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "return_loan",
+        "late_fee_cents",
+        "daily_fee"
+      ],
+      "chars": 356,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "accrued_fee",
+      "issue": "Waive the flat processing fee for members returning at most two days late.",
+      "reason": "return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "daily_fee",
+        "return_loan"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "return_loan",
+        "late_fee_cents",
+        "daily_fee"
+      ],
+      "chars": 356,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "accrued_fee",
+      "issue": "Waive the flat processing fee for members returning at most two days late.",
+      "reason": "return_loan calls accrued_fee, which delegates to late_fee_cents and then daily_fee.",
+      "gold": [
+        "late_fee_cents",
+        "daily_fee",
+        "return_loan"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "return_loan",
+        "late_fee_cents",
+        "daily_fee"
+      ],
+      "chars": 356,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "renewal_quote",
+      "issue": "Reject renewal requests over the shelf limit instead of clamping them.",
+      "reason": "renewal_quote uses can_renew and lending_days, which both rely on shelf_cap.",
+      "gold": [
+        "can_renew",
+        "lending_days",
+        "shelf_cap"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "renewal_quote",
+      "issue": "Reject renewal requests over the shelf limit instead of clamping them.",
+      "reason": "renewal_quote uses can_renew and lending_days, which both rely on shelf_cap.",
+      "gold": [
+        "can_renew",
+        "lending_days",
+        "shelf_cap"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "lending_days",
+        "can_renew",
+        "lend_copy"
+      ],
+      "chars": 425,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "renewal_quote",
+      "issue": "Reject renewal requests over the shelf limit instead of clamping them.",
+      "reason": "renewal_quote uses can_renew and lending_days, which both rely on shelf_cap.",
+      "gold": [
+        "can_renew",
+        "lending_days",
+        "shelf_cap"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "can_renew",
+        "lending_days",
+        "daily_fee"
+      ],
+      "chars": 363,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "renewal_quote",
+      "issue": "Reject renewal requests over the shelf limit instead of clamping them.",
+      "reason": "renewal_quote uses can_renew and lending_days, which both rely on shelf_cap.",
+      "gold": [
+        "can_renew",
+        "lending_days",
+        "shelf_cap"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "can_renew",
+        "lending_days",
+        "lend_copy"
+      ],
+      "chars": 425,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "late_fee_cents",
+      "issue": "Cap overdue charges at the replacement fee so lateness never costs more than replacement.",
+      "reason": "accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling.",
+      "gold": [
+        "accrued_fee",
+        "daily_fee",
+        "lost_copy_fee"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "late_fee_cents",
+      "issue": "Cap overdue charges at the replacement fee so lateness never costs more than replacement.",
+      "reason": "accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling.",
+      "gold": [
+        "accrued_fee",
+        "daily_fee",
+        "lost_copy_fee"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "accrued_fee",
+        "return_loan",
+        "daily_fee"
+      ],
+      "chars": 375,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "late_fee_cents",
+      "issue": "Cap overdue charges at the replacement fee so lateness never costs more than replacement.",
+      "reason": "accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling.",
+      "gold": [
+        "accrued_fee",
+        "daily_fee",
+        "lost_copy_fee"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "daily_fee",
+        "accrued_fee",
+        "renewal_quote"
+      ],
+      "chars": 462,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "late_fee_cents",
+      "issue": "Cap overdue charges at the replacement fee so lateness never costs more than replacement.",
+      "reason": "accrued_fee calls late_fee_cents, daily_fee sets its rate, and disconnected lost_copy_fee sets the replacement ceiling.",
+      "gold": [
+        "accrued_fee",
+        "daily_fee",
+        "lost_copy_fee"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "accrued_fee",
+        "daily_fee",
+        "return_loan"
+      ],
+      "chars": 375,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "lost_copy_fee",
+      "issue": "Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.",
+      "reason": "lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic.",
+      "gold": [
+        "daily_fee",
+        "late_fee_cents"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "lost_copy_fee",
+      "issue": "Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.",
+      "reason": "lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic.",
+      "gold": [
+        "daily_fee",
+        "late_fee_cents"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "daily_fee",
+        "lend_copy",
+        "late_fee_cents"
+      ],
+      "chars": 355,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "library",
+      "target": "lost_copy_fee",
+      "issue": "Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.",
+      "reason": "lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic.",
+      "gold": [
+        "daily_fee",
+        "late_fee_cents"
+      ],
+      "method": "graph",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "library",
+      "target": "lost_copy_fee",
+      "issue": "Base the lost-copy charge on twelve days of daily_fee while keeping the surcharge.",
+      "reason": "lost_copy_fee is call-disconnected but repeats the daily_fee and late_fee_cents fee arithmetic.",
+      "gold": [
+        "daily_fee",
+        "late_fee_cents"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "daily_fee",
+        "lend_copy",
+        "late_fee_cents"
+      ],
+      "chars": 355,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "total_price",
+      "issue": "We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?",
+      "reason": "subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount.",
+      "gold": [
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "total_price",
+      "issue": "We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?",
+      "reason": "subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount.",
+      "gold": [
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "tax_amount",
+        "subtotal_price",
+        "tax_rate"
+      ],
+      "chars": 270,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "rr": 0.5
+    },
+    {
+      "project": "shipping",
+      "target": "total_price",
+      "issue": "We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?",
+      "reason": "subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount.",
+      "gold": [
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "subtotal_price",
+        "tax_amount",
+        "billable_weight"
+      ],
+      "chars": 284,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "total_price",
+      "issue": "We may raise the remote-area tax band. Which function builds the taxable subtotal, and which helper supplies the remote fee included in it?",
+      "reason": "subtotal_price builds the taxable base and calls remote_fee, while total_price calls subtotal_price for the final amount.",
+      "gold": [
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "subtotal_price",
+        "tax_amount",
+        "remote_fee"
+      ],
+      "chars": 271,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "subtotal_price",
+      "issue": "Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?",
+      "reason": "subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate.",
+      "gold": [
+        "pickup_fee"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "subtotal_price",
+      "issue": "Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?",
+      "reason": "subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate.",
+      "gold": [
+        "pickup_fee"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "remote_fee",
+        "pickup_fee",
+        "billable_weight"
+      ],
+      "chars": 250,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "project": "shipping",
+      "target": "subtotal_price",
+      "issue": "Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?",
+      "reason": "subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate.",
+      "gold": [
+        "pickup_fee"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "billable_weight",
+        "remote_fee",
+        "pickup_fee"
+      ],
+      "chars": 250,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 0.3333333333333333
+    },
+    {
+      "project": "shipping",
+      "target": "subtotal_price",
+      "issue": "Pickup handling should be free within five kilometers. Which helper currently adds the pickup charge into the subtotal?",
+      "reason": "subtotal_price calls pickup_fee directly, and pickup_fee currently charges a base amount plus a distance rate.",
+      "gold": [
+        "pickup_fee"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "remote_fee",
+        "billable_weight",
+        "pickup_fee"
+      ],
+      "chars": 250,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 0.3333333333333333
+    },
+    {
+      "project": "shipping",
+      "target": "remote_fee",
+      "issue": "Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?",
+      "reason": "subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges.",
+      "gold": [
+        "subtotal_price"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "remote_fee",
+      "issue": "Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?",
+      "reason": "subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges.",
+      "gold": [
+        "subtotal_price"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "subtotal_price",
+        "pickup_fee",
+        "express_fee"
+      ],
+      "chars": 250,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "remote_fee",
+      "issue": "Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?",
+      "reason": "subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges.",
+      "gold": [
+        "subtotal_price"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "subtotal_price",
+        "billable_weight",
+        "pickup_fee"
+      ],
+      "chars": 295,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "remote_fee",
+      "issue": "Remote surcharges should vary by distance. Which pricing function is the only caller that combines this fee with weight and pickup charges?",
+      "reason": "subtotal_price is the sole caller of remote_fee and adds it to billable weight and pickup charges.",
+      "gold": [
+        "subtotal_price"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "subtotal_price",
+        "pickup_fee",
+        "billable_weight"
+      ],
+      "chars": 295,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "tax_rate",
+      "issue": "Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?",
+      "reason": "tax_amount calls tax_rate directly and applies it to subtotal_price.",
+      "gold": [
+        "tax_amount"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "tax_rate",
+      "issue": "Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?",
+      "reason": "tax_amount calls tax_rate directly and applies it to subtotal_price.",
+      "gold": [
+        "tax_amount"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "tax_amount",
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "chars": 271,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "tax_rate",
+      "issue": "Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?",
+      "reason": "tax_amount calls tax_rate directly and applies it to subtotal_price.",
+      "gold": [
+        "tax_amount"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "tax_amount",
+        "subtotal_price",
+        "total_price"
+      ],
+      "chars": 284,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "tax_rate",
+      "issue": "Pickup orders should qualify for a lower tax band. Which function applies the current tax rate to the subtotal?",
+      "reason": "tax_amount calls tax_rate directly and applies it to subtotal_price.",
+      "gold": [
+        "tax_amount"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "tax_amount",
+        "subtotal_price",
+        "remote_fee"
+      ],
+      "chars": 271,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "pickup_fee",
+      "issue": "Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?",
+      "reason": "Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total.",
+      "gold": [
+        "express_total",
+        "express_fee"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "pickup_fee",
+      "issue": "Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?",
+      "reason": "Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total.",
+      "gold": [
+        "express_total",
+        "express_fee"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "express_total",
+        "subtotal_price",
+        "express_fee"
+      ],
+      "chars": 281,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "shipping",
+      "target": "pickup_fee",
+      "issue": "Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?",
+      "reason": "Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total.",
+      "gold": [
+        "express_total",
+        "express_fee"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "subtotal_price",
+        "billable_weight",
+        "remote_fee"
+      ],
+      "chars": 274,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "shipping",
+      "target": "pickup_fee",
+      "issue": "Express orders need a flat rush fee plus 15% of the base charge. Which separate helpers supply the flat fee and compute that express total?",
+      "reason": "Neither is reachable from pickup_fee: express_fee returns the flat rush charge and express_total calls it to build the express total.",
+      "gold": [
+        "express_total",
+        "express_fee"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "subtotal_price",
+        "remote_fee",
+        "total_price"
+      ],
+      "chars": 274,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "box_office_total",
+      "issue": "Apply the member discount before the group discount.",
+      "reason": "group_rate and member_rate define the multipliers being reordered, and advance_total calls box_office_total so its totals must follow the new order.",
+      "gold": [
+        "group_rate",
+        "member_rate",
+        "advance_total"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "box_office_total",
+      "issue": "Apply the member discount before the group discount.",
+      "reason": "group_rate and member_rate define the multipliers being reordered, and advance_total calls box_office_total so its totals must follow the new order.",
+      "gold": [
+        "group_rate",
+        "member_rate",
+        "advance_total"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "advance_total",
+        "group_quote",
+        "tier_subtotal"
+      ],
+      "chars": 410,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "box_office_total",
+      "issue": "Apply the member discount before the group discount.",
+      "reason": "group_rate and member_rate define the multipliers being reordered, and advance_total calls box_office_total so its totals must follow the new order.",
+      "gold": [
+        "group_rate",
+        "member_rate",
+        "advance_total"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "member_rate",
+        "group_rate",
+        "round_cents"
+      ],
+      "chars": 347,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "box_office_total",
+      "issue": "Apply the member discount before the group discount.",
+      "reason": "group_rate and member_rate define the multipliers being reordered, and advance_total calls box_office_total so its totals must follow the new order.",
+      "gold": [
+        "group_rate",
+        "member_rate",
+        "advance_total"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "member_rate",
+        "advance_total",
+        "tier_subtotal"
+      ],
+      "chars": 440,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "seat_rate",
+      "issue": "Raise the premium base fare by $1 and keep matinee prices in sync.",
+      "reason": "tier_subtotal calls seat_rate and feeds box_office_total, while the disconnected matinee_total duplicates premium pricing and needs the same increase.",
+      "gold": [
+        "tier_subtotal",
+        "box_office_total",
+        "matinee_total"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "seat_rate",
+      "issue": "Raise the premium base fare by $1 and keep matinee prices in sync.",
+      "reason": "tier_subtotal calls seat_rate and feeds box_office_total, while the disconnected matinee_total duplicates premium pricing and needs the same increase.",
+      "gold": [
+        "tier_subtotal",
+        "box_office_total",
+        "matinee_total"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "matinee_total",
+        "group_rate",
+        "tier_subtotal"
+      ],
+      "chars": 438,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "seat_rate",
+      "issue": "Raise the premium base fare by $1 and keep matinee prices in sync.",
+      "reason": "tier_subtotal calls seat_rate and feeds box_office_total, while the disconnected matinee_total duplicates premium pricing and needs the same increase.",
+      "gold": [
+        "tier_subtotal",
+        "box_office_total",
+        "matinee_total"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "tier_subtotal",
+        "box_office_total",
+        "member_rate"
+      ],
+      "chars": 520,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "seat_rate",
+      "issue": "Raise the premium base fare by $1 and keep matinee prices in sync.",
+      "reason": "tier_subtotal calls seat_rate and feeds box_office_total, while the disconnected matinee_total duplicates premium pricing and needs the same increase.",
+      "gold": [
+        "tier_subtotal",
+        "box_office_total",
+        "matinee_total"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "tier_subtotal",
+        "group_rate",
+        "box_office_total"
+      ],
+      "chars": 499,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "round_cents",
+      "issue": "Truncate customer totals to whole cents instead of rounding to nearest.",
+      "reason": "box_office_total, advance_total, and refund_credit all route customer amounts through round_cents, so their rounding behavior changes.",
+      "gold": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "round_cents",
+      "issue": "Truncate customer totals to whole cents instead of rounding to nearest.",
+      "reason": "box_office_total, advance_total, and refund_credit all route customer amounts through round_cents, so their rounding behavior changes.",
+      "gold": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "chars": 668,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "round_cents",
+      "issue": "Truncate customer totals to whole cents instead of rounding to nearest.",
+      "reason": "box_office_total, advance_total, and refund_credit all route customer amounts through round_cents, so their rounding behavior changes.",
+      "gold": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "chars": 668,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "round_cents",
+      "issue": "Truncate customer totals to whole cents instead of rounding to nearest.",
+      "reason": "box_office_total, advance_total, and refund_credit all route customer amounts through round_cents, so their rounding behavior changes.",
+      "gold": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "box_office_total",
+        "advance_total",
+        "refund_credit"
+      ],
+      "chars": 668,
+      "precision": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "advance_total",
+      "issue": "Drop the advance booking fee whenever the group discount applies.",
+      "reason": "advance_total delegates pricing to box_office_total and needs group_rate's cutoff to detect groups, while group_quote is the sibling group-pricing path to keep consistent.",
+      "gold": [
+        "box_office_total",
+        "group_rate",
+        "group_quote"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "advance_total",
+      "issue": "Drop the advance booking fee whenever the group discount applies.",
+      "reason": "advance_total delegates pricing to box_office_total and needs group_rate's cutoff to detect groups, while group_quote is the sibling group-pricing path to keep consistent.",
+      "gold": [
+        "box_office_total",
+        "group_rate",
+        "group_quote"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "box_office_total",
+        "group_quote",
+        "matinee_total"
+      ],
+      "chars": 567,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "advance_total",
+      "issue": "Drop the advance booking fee whenever the group discount applies.",
+      "reason": "advance_total delegates pricing to box_office_total and needs group_rate's cutoff to detect groups, while group_quote is the sibling group-pricing path to keep consistent.",
+      "gold": [
+        "box_office_total",
+        "group_rate",
+        "group_quote"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "round_cents",
+        "box_office_total",
+        "member_rate"
+      ],
+      "chars": 484,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "rr": 0.5
+    },
+    {
+      "project": "tickets",
+      "target": "advance_total",
+      "issue": "Drop the advance booking fee whenever the group discount applies.",
+      "reason": "advance_total delegates pricing to box_office_total and needs group_rate's cutoff to detect groups, while group_quote is the sibling group-pricing path to keep consistent.",
+      "gold": [
+        "box_office_total",
+        "group_rate",
+        "group_quote"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "box_office_total",
+        "round_cents",
+        "group_quote"
+      ],
+      "chars": 454,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "member_rate",
+      "issue": "Add a platinum membership level with a 20% discount.",
+      "reason": "box_office_total applies member_rate directly and advance_total reaches it through box_office_total, so both member totals need checking.",
+      "gold": [
+        "box_office_total",
+        "advance_total"
+      ],
+      "method": "target",
+      "retrieved": [],
+      "chars": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0
+    },
+    {
+      "project": "tickets",
+      "target": "member_rate",
+      "issue": "Add a platinum membership level with a 20% discount.",
+      "reason": "box_office_total applies member_rate directly and advance_total reaches it through box_office_total, so both member totals need checking.",
+      "gold": [
+        "box_office_total",
+        "advance_total"
+      ],
+      "method": "bm25",
+      "retrieved": [
+        "group_rate",
+        "box_office_total",
+        "seat_rate"
+      ],
+      "chars": 520,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "rr": 0.5
+    },
+    {
+      "project": "tickets",
+      "target": "member_rate",
+      "issue": "Add a platinum membership level with a 20% discount.",
+      "reason": "box_office_total applies member_rate directly and advance_total reaches it through box_office_total, so both member totals need checking.",
+      "gold": [
+        "box_office_total",
+        "advance_total"
+      ],
+      "method": "graph",
+      "retrieved": [
+        "box_office_total",
+        "group_rate",
+        "round_cents"
+      ],
+      "chars": 463,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "rr": 1.0
+    },
+    {
+      "project": "tickets",
+      "target": "member_rate",
+      "issue": "Add a platinum membership level with a 20% discount.",
+      "reason": "box_office_total applies member_rate directly and advance_total reaches it through box_office_total, so both member totals need checking.",
+      "gold": [
+        "box_office_total",
+        "advance_total"
+      ],
+      "method": "hybrid",
+      "retrieved": [
+        "group_rate",
+        "box_office_total",
+        "advance_total"
+      ],
+      "chars": 557,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "rr": 0.5
+    }
+  ],
+  "summary": [
+    {
+      "method": "target",
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0,
+      "chars": 0.0
+    },
+    {
+      "method": "bm25",
+      "precision": 0.5555555555555555,
+      "recall": 0.7555555555555556,
+      "rr": 0.8666666666666667,
+      "chars": 385.8
+    },
+    {
+      "method": "graph",
+      "precision": 0.5111111111111111,
+      "recall": 0.6666666666666666,
+      "rr": 0.788888888888889,
+      "chars": 370.3333333333333
+    },
+    {
+      "method": "hybrid",
+      "precision": 0.6222222222222221,
+      "recall": 0.8222222222222223,
+      "rr": 0.8555555555555556,
+      "chars": 399.6666666666667
+    }
+  ]
+}
